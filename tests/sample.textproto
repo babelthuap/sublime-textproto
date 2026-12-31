@@ -1,0 +1,70 @@
+# proto-file: google/api/service.proto
+# proto-message: google.api.Service
+# proto-import: google/protobuf/duration.proto
+# proto-allow-unknown-fields
+
+# Basic scalar fields
+name: "example.service.googleapis.com"
+title: 'Example Service'
+config_version: 3
+enabled: true
+debug: false
+
+# Multiline adjacent string concatenation
+description:
+  "This is a realistic sample Protobuf Text Format file "
+  # Inline comment between concatenated strings
+  "demonstrating supported syntax features.\n"
+  'Escapes: \t \x21 \u0041 \U0001F680'
+
+# Numeric literals
+ratio: 0.75
+threshold: -1.5e-3f
+offset: -.5
+scale: 2e4
+single_float: 10F
+hex_mask: 0xFF00
+octal_mode: 0644
+limit: inf
+floor: -infinity
+missing: nan
+spaced_negative: - 12
+
+# Lists and enums
+tags: ["alpha", "beta", "gamma"]
+ports: [80, 443, 8080]
+mode: PRODUCTION_MODE
+
+# Nested messages using braces and angle brackets
+endpoint {
+  host: "api.example.com"
+  port: 443;
+  tls <
+    enabled: true,
+    min_version: TLS_1_3
+  >
+}
+
+# Map entries
+labels { key: "env" value: "prod" }
+labels { key: "tier" value: "backend" }
+
+# Extension field
+[my.company.custom_options] {
+  retry_count: 3
+  timeout_ms: 2500
+}
+
+# Any message field
+metadata {
+  [type.googleapis.com/google.protobuf.Duration] {
+    seconds: 30
+    nanos: 500000000
+  }
+}
+
+# Numeric unknown field tag (e.g. from protoc --decode_raw)
+999 {
+  1: "raw-value"
+  2: 0x1a
+}

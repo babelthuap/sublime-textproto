@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+	<key>scope</key>
+	<string>source.textproto meta.mapping.key - meta.mapping.braces - meta.mapping.angle-brackets, source.textproto meta.mapping.key.any</string>
+	<key>settings</key>
+	<dict>
+		<key>showInSymbolList</key>
+		<string>1</string>
+	</dict>
+</dict>
+</plist>

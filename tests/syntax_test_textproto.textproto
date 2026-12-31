@@ -1,0 +1,280 @@
+# SYNTAX TEST "Packages/Protobuf Text Format Highlighting/Protobuf Text Format.sublime-syntax"
+
+# proto-file: path/to/example.proto
+# <- comment.line.number-sign.textproto punctuation.definition.comment.textproto
+# ^^^^^^^^^^ comment.line.number-sign.textproto keyword.other.directive.textproto
+#           ^ comment.line.number-sign.textproto punctuation.separator.key-value.textproto
+#             ^^^^^^^^^^^^^^^^^^^^^ comment.line.number-sign.textproto string.unquoted.directive.textproto
+
+# proto-message: my.package.RootMessage # trailing comment
+# <- comment.line.number-sign.textproto punctuation.definition.comment.textproto
+# ^^^^^^^^^^^^^ comment.line.number-sign.textproto keyword.other.directive.textproto
+#              ^ comment.line.number-sign.textproto punctuation.separator.key-value.textproto
+#                ^^^^^^^^^^^^^^^^^^^^^^ comment.line.number-sign.textproto entity.name.type.textproto
+#                                       ^ comment.line.number-sign.textproto punctuation.definition.comment.textproto
+#                                        ^^^^^^^^^^^^^^^^^ comment.line.number-sign.textproto
+
+# proto-import: other/defs.proto
+# ^^^^^^^^^^^^ keyword.other.directive.textproto
+#             ^ punctuation.separator.key-value.textproto
+#               ^^^^^^^^^^^^^^^^ string.unquoted.directive.textproto
+
+# proto-allow-unknown-fields
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^ keyword.other.directive.textproto
+
+# Regular comment
+# <- comment.line.number-sign.textproto punctuation.definition.comment.textproto
+# ^^^^^^^^^^^^^^^ comment.line.number-sign.textproto
+
+<<<<<<< HEAD
+# <- meta.block.conflict.begin.diff punctuation.section.block.begin.diff
+#       ^^^^ meta.block.conflict.begin.diff entity.name.section.diff
+||||||| base
+# <- meta.block.conflict.separator.diff punctuation.section.block.diff
+#       ^^^^ meta.block.conflict.separator.diff entity.name.section.diff
+=======
+# <- meta.block.conflict.separator.diff punctuation.section.block.diff
+>>>>>>> branch
+# <- meta.block.conflict.end.diff punctuation.section.block.end.diff
+#       ^^^^^^ meta.block.conflict.end.diff entity.name.section.diff
+
+# Regular fields, separators, and optional colon
+name: "Alice"
+# <- meta.mapping.key.textproto entity.name.tag.textproto
+#   ^ punctuation.separator.key-value.textproto
+#     ^^^^^^^ meta.mapping.value.textproto meta.string.textproto string.quoted.double.textproto
+#     ^ punctuation.definition.string.begin.textproto
+#           ^ punctuation.definition.string.end.textproto
+
+alias: 'bob', count: 42;
+# <- meta.mapping.key.textproto entity.name.tag.textproto
+#      ^^^^^ meta.string.textproto string.quoted.single.textproto
+#           ^ punctuation.separator.field.textproto
+#             ^^^^^ meta.mapping.key.textproto entity.name.tag.textproto
+#                    ^^ meta.number.integer.decimal.textproto constant.numeric.value.textproto
+#                      ^ punctuation.separator.field.textproto
+
+# Numeric unknown field tags (e.g. protoc --decode_raw)
+1: "raw string"
+# <- meta.mapping.key.textproto meta.number.integer.decimal.textproto constant.numeric.value.textproto
+#  ^^^^^^^^^^^^ meta.string.textproto string.quoted.double.textproto
+2 { 3: 99 }
+# <- meta.mapping.key.textproto constant.numeric.value.textproto
+# ^ punctuation.section.mapping.begin.textproto
+#   ^ meta.mapping.key.textproto constant.numeric.value.textproto
+#      ^^ constant.numeric.value.textproto
+#         ^ punctuation.section.mapping.end.textproto
+
+# Extension fields
+[my.pkg.ext_field]: true
+# <- punctuation.section.brackets.begin.textproto
+#^^ meta.mapping.key.extension.textproto entity.name.namespace.textproto
+#  ^ meta.mapping.key.extension.textproto punctuation.accessor.dot.textproto
+#   ^^^ meta.mapping.key.extension.textproto entity.name.namespace.textproto
+#      ^ meta.mapping.key.extension.textproto punctuation.accessor.dot.textproto
+#       ^^^^^^^^^ meta.mapping.key.extension.textproto entity.name.tag.extension.textproto
+#                ^ punctuation.section.brackets.end.textproto
+#                 ^ punctuation.separator.key-value.textproto
+#                   ^^^^ constant.language.boolean.true.textproto
+
+# Any type URL fields
+[type.googleapis.com/google.protobuf.Duration] { seconds: 5 }
+# <- punctuation.section.brackets.begin.textproto
+#^^^^ meta.mapping.key.any.textproto entity.other.namespace.domain.textproto
+#    ^ punctuation.accessor.dot.textproto
+#     ^^^^^^^^^^ entity.other.namespace.domain.textproto
+#               ^ punctuation.accessor.dot.textproto
+#                ^^^ entity.other.namespace.domain.textproto
+#                   ^ punctuation.separator.path.textproto
+#                    ^^^^^^ entity.name.namespace.textproto
+#                          ^ punctuation.accessor.dot.textproto
+#                           ^^^^^^^^ entity.name.namespace.textproto
+#                                   ^ punctuation.accessor.dot.textproto
+#                                    ^^^^^^^^ support.type.any.textproto
+#                                            ^ punctuation.section.brackets.end.textproto
+#                                              ^ punctuation.section.mapping.begin.textproto
+#                                                ^^^^^^^ meta.mapping.braces.textproto entity.name.tag.textproto
+#                                                         ^ constant.numeric.value.textproto
+#                                                           ^ punctuation.section.mapping.end.textproto
+
+# Messages with braces and angle brackets (with and without colon)
+sub_braces {
+# <- entity.name.tag.textproto
+#          ^ punctuation.section.mapping.begin.textproto
+  inner: 1
+# ^^^^^ meta.mapping.braces.textproto meta.mapping.key.textproto entity.name.tag.textproto
+  >
+# ^ meta.mapping.braces.textproto invalid.illegal.stray-angle-bracket.textproto
+}
+# <- punctuation.section.mapping.end.textproto
+
+sub_angles: <
+# <- entity.name.tag.textproto
+#         ^ punctuation.separator.key-value.textproto
+#           ^ punctuation.section.mapping.begin.textproto
+  inner: 2
+# ^^^^^ meta.mapping.angle-brackets.textproto meta.mapping.key.textproto entity.name.tag.textproto
+  }
+# ^ meta.mapping.angle-brackets.textproto invalid.illegal.stray-brace.textproto
+>
+# <- punctuation.section.mapping.end.textproto
+
+# Lists and list errors
+nums: [1, 2, -3, 0x1f]
+# <- entity.name.tag.textproto
+#     ^ punctuation.section.sequence.begin.textproto
+#      ^ meta.sequence.textproto constant.numeric.value.textproto
+#       ^ punctuation.separator.sequence.textproto
+#         ^ constant.numeric.value.textproto
+#            ^ keyword.operator.arithmetic.textproto
+#             ^ constant.numeric.value.textproto
+#                ^^^^ meta.number.integer.hexadecimal.textproto
+#                    ^ punctuation.section.sequence.end.textproto
+
+msgs: [{ a: 1 }, < b: 2 >]
+# <- entity.name.tag.textproto
+#      ^ punctuation.section.mapping.begin.textproto
+#        ^ entity.name.tag.textproto
+#           ^ constant.numeric.value.textproto
+#             ^ punctuation.section.mapping.end.textproto
+#                ^ punctuation.section.mapping.begin.textproto
+#                  ^ entity.name.tag.textproto
+#                     ^ constant.numeric.value.textproto
+#                       ^ punctuation.section.mapping.end.textproto
+
+bad_list_trailing: [1, 2,]
+#                       ^ invalid.illegal.trailing-comma.textproto
+bad_list_leading: [, 1]
+#                  ^ invalid.illegal.expected-sequence-value.textproto
+bad_list_nested: [[1]]
+#                 ^ invalid.illegal.nested-sequence.textproto
+bad_list_sep: [1 2]
+#                ^ invalid.illegal.expected-sequence-separator.textproto
+
+# Map entries (repeated key/value messages)
+labels { key: "env" value: "prod" }
+# <- entity.name.tag.textproto
+#        ^^^ entity.name.tag.textproto
+#             ^^^^^ string.quoted.double.textproto
+#                   ^^^^^ entity.name.tag.textproto
+#                          ^^^^^^ string.quoted.double.textproto
+
+# Booleans and enums
+b1: true
+#   ^^^^ constant.language.boolean.true.textproto
+b2: True
+#   ^^^^ constant.language.boolean.true.textproto
+b3: false
+#   ^^^^^ constant.language.boolean.false.textproto
+b4: False
+#   ^^^^^ constant.language.boolean.false.textproto
+mode: MODE_FAST
+#     ^^^^^^^^^ constant.other.enum.textproto
+flag: true_ish
+#     ^^^^^^^^ constant.other.enum.textproto
+inf_enum: inf_mode
+#         ^^^^^^^^ constant.other.enum.textproto
+
+# Numbers: decimal, hex, octal, floats, suffixes, special floats, invalid
+dec_pos: 0
+#        ^ meta.number.integer.decimal.textproto constant.numeric.value.textproto
+dec_big: 12345
+#        ^^^^^ meta.number.integer.decimal.textproto constant.numeric.value.textproto
+dec_neg: -42
+#        ^ keyword.operator.arithmetic.textproto
+#         ^^ meta.number.integer.decimal.textproto constant.numeric.value.textproto
+
+hex_val: 0xDEADbeef
+#        ^^ meta.number.integer.hexadecimal.textproto constant.numeric.base.textproto
+#          ^^^^^^^^ meta.number.integer.hexadecimal.textproto constant.numeric.value.textproto
+hex_neg: -0X1a
+#        ^ keyword.operator.arithmetic.textproto
+#         ^^ constant.numeric.base.textproto
+#           ^^ constant.numeric.value.textproto
+hex_bad: 0x1G
+#        ^^^^ invalid.illegal.numeric.hexadecimal.textproto
+
+oct_val: 0755
+#        ^ meta.number.integer.octal.textproto constant.numeric.base.textproto
+#         ^^^ meta.number.integer.octal.textproto constant.numeric.value.textproto
+oct_zero: 00
+#         ^ constant.numeric.base.textproto
+#          ^ constant.numeric.value.textproto
+oct_bad: 089
+#        ^^^ invalid.illegal.numeric.octal.textproto
+
+flt_a: 3.14
+#      ^^^^ meta.number.float.decimal.textproto constant.numeric.value.textproto
+#       ^ punctuation.separator.decimal.textproto
+flt_dot_end: 1.
+#            ^^ meta.number.float.decimal.textproto constant.numeric.value.textproto
+#             ^ punctuation.separator.decimal.textproto
+flt_lead_zero: 08.5e-2f
+#              ^^^^^^^ meta.number.float.decimal.textproto constant.numeric.value.textproto
+#                     ^ storage.type.numeric.textproto
+flt_b: -.25e+3F
+#      ^ keyword.operator.arithmetic.textproto
+#       ^^^^^^ meta.number.float.decimal.textproto constant.numeric.value.textproto
+#       ^ punctuation.separator.decimal.textproto
+#             ^ storage.type.numeric.textproto
+flt_c: 1e10
+#      ^^^^ meta.number.float.decimal.textproto constant.numeric.value.textproto
+flt_d: 42F
+#      ^^ meta.number.float.decimal.textproto constant.numeric.value.textproto
+#        ^ storage.type.numeric.textproto
+
+bad_num: 123abc
+#        ^^^^^^ invalid.illegal.numeric.textproto
+bad_exp: 1e+
+#        ^^^ invalid.illegal.numeric.textproto
+
+sp_inf: inf
+#       ^^^ meta.number.float.special.textproto constant.language.float.textproto
+sp_ninf: -infinity
+#        ^ keyword.operator.arithmetic.textproto
+#         ^^^^^^^^ meta.number.float.special.textproto constant.language.float.textproto
+sp_nan: NaN
+#       ^^^ meta.number.float.special.textproto constant.language.float.textproto
+sp_space_neg: - inf
+#             ^ keyword.operator.arithmetic.textproto
+#               ^^^ meta.number.float.special.textproto constant.language.float.textproto
+sp_comment_neg: - # comment
+#               ^ keyword.operator.arithmetic.textproto
+#                 ^ punctuation.definition.comment.textproto
+  42
+# ^^ meta.number.integer.decimal.textproto constant.numeric.value.textproto
+sp_bad_neg: - foo
+#           ^ keyword.operator.arithmetic.textproto
+#             ^^^ invalid.illegal.expected-numeric-value.textproto
+
+# Strings, escapes, invalid escapes, unclosed strings, and concatenation
+s_esc: "\a\b\f\n\r\t\v\?\\\'\"\7\77\377\x0a\XFF\u0041\U0001F600"
+#       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ constant.character.escape.textproto
+s_bad_esc: "\q"
+#           ^^ invalid.illegal.unrecognized-string-escape.textproto
+s_single: 'it\'s \n ok'
+#          ^ string.quoted.single.textproto
+#            ^^ constant.character.escape.textproto
+s_concat: "hello "
+#         ^^^^^^^^ meta.string.textproto string.quoted.double.textproto
+  # comment between adjacent string literals
+# ^ comment.line.number-sign.textproto punctuation.definition.comment.textproto
+  "world"
+# ^^^^^^^ meta.string.textproto string.quoted.double.textproto
+  '!'
+# ^^^ meta.string.textproto string.quoted.single.textproto
+
+s_unclosed: "missing quote
+#           ^^^^^^^^^^^^^^ meta.string.textproto string.quoted.double.textproto
+#                         ^ invalid.illegal.unclosed-string.textproto
+after_unclosed: 123
+# <- meta.mapping.key.textproto entity.name.tag.textproto
+#               ^^^ constant.numeric.value.textproto
+
+# Missing value / stray token recovery
+empty_val: , next_field: 1
+#          ^ invalid.illegal.expected-mapping-value.textproto
+#            ^^^^^^^^^^ entity.name.tag.textproto
+#                        ^ constant.numeric.value.textproto
+@stray
+# <- invalid.illegal.expected-mapping-key.textproto

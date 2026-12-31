@@ -1,0 +1,423 @@
+%YAML 1.2
+---
+name: Protobuf Text Format
+scope: source.textproto
+version: 2
+
+file_extensions:
+  - pbtxt
+  - pbtext
+  - textproto
+  - txtpb
+  - prototxt
+  - asciipb
+
+first_line_match: |-
+  (?xi:
+    ^ \s* \# \s* proto-(?:file|message|import) \s* :
+    | ^ \s* \# .*? -\*- .*? \b(?:textproto|pbtxt|pbtext|txtpb)\b .*? -\*-
+    | ^ \s* \# \s* vim: .*? \b(?:ft|filetype)=(?:textproto|pbtxt|pbtext|txtpb)\b
+  )
+
+variables:
+  ident: '[A-Za-z_][A-Za-z0-9_]*'
+  domain: '[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*'
+  num_boundary: '(?![A-Za-z0-9_.])'
+
+contexts:
+
+  prototype:
+    - include: comments
+
+  main:
+    - include: message-fields
+
+###[ COMMENTS & DIRECTIVES ]###################################################
+
+  comments:
+    - include: merge-conflict-markers
+    - match: '(#)\s*(proto-(?:file|import))(:)(?:\s+(\S.*?))?$'
+      scope: comment.line.number-sign.textproto
+      captures:
+        1: punctuation.definition.comment.textproto
+        2: keyword.other.directive.textproto
+        3: punctuation.separator.key-value.textproto
+        4: string.unquoted.directive.textproto
+    - match: '(#)\s*(proto-message)(:)(?:\s+([A-Za-z_][A-Za-z0-9_.]*))?'
+      scope: comment.line.number-sign.textproto
+      captures:
+        1: punctuation.definition.comment.textproto
+        2: keyword.other.directive.textproto
+        3: punctuation.separator.key-value.textproto
+        4: entity.name.type.textproto
+    - match: '(#)\s*(proto-allow-unknown-fields)\b'
+      scope: comment.line.number-sign.textproto
+      captures:
+        1: punctuation.definition.comment.textproto
+        2: keyword.other.directive.textproto
+    - match: '#'
+      scope: punctuation.definition.comment.textproto
+      push: line-comment-body
+
+  line-comment-body:
+    - meta_include_prototype: false
+    - meta_scope: comment.line.number-sign.textproto
+    - match: $\n?
+      pop: 1
+
+###[ MERGE CONFLICT MARKERS ]##################################################
+
+  merge-conflict-markers:
+    # see also: Diff.sublime-syntax#conflict-markers
+    - match: ^(<{7})(?:\s+(\S.*?))?$\n?
+      scope: meta.block.conflict.begin.diff
+      captures:
+        1: punctuation.section.block.begin.diff
+        2: entity.name.section.diff
+    - match: ^(>{7})(?:\s+(\S.*?))?$\n?
+      scope: meta.block.conflict.end.diff
+      captures:
+        1: punctuation.section.block.end.diff
+        2: entity.name.section.diff
+    - match: ^(\|{7}|={7})(?:\s+(\S.*?))?$\n?
+      scope: meta.block.conflict.separator.diff
+      captures:
+        1: punctuation.section.block.diff
+        2: entity.name.section.diff
+
+###[ MESSAGE FIELDS ]##########################################################
+
+  message-fields:
+    - match: '\[(?=\s*{{domain}}\s*/)'
+      scope: punctuation.section.brackets.begin.textproto
+      push: any-field-name
+    - match: '\['
+      scope: punctuation.section.brackets.begin.textproto
+      push: extension-field-name
+    - match: '{{ident}}'
+      scope: meta.mapping.key.textproto entity.name.tag.textproto
+      push: after-field-name
+    - match: '(?:0|[1-9][0-9]*)(?=\s*[:{<\[])'
+      scope: meta.mapping.key.textproto meta.number.integer.decimal.textproto constant.numeric.value.textproto
+      push: after-field-name
+    - match: '\S'
+      scope: invalid.illegal.expected-mapping-key.textproto
+
+  any-field-name:
+    - meta_scope: meta.mapping.key.any.textproto
+    - match: '\]'
+      scope: punctuation.section.brackets.end.textproto
+      set: after-field-name
+    - match: '(?=[{<>}:])'
+      pop: 1
+    - match: '([A-Za-z0-9_-]+)(\.)'
+      captures:
+        1: entity.other.namespace.domain.textproto
+        2: punctuation.accessor.dot.textproto
+    - match: '([A-Za-z0-9_-]+)'
+      captures:
+        1: entity.other.namespace.domain.textproto
+    - match: '/'
+      scope: punctuation.separator.path.textproto
+      set: any-type-name
+    - match: '\S'
+      scope: invalid.illegal.any-type-url.textproto
+
+  any-type-name:
+    - meta_scope: meta.mapping.key.any.textproto
+    - match: '\]'
+      scope: punctuation.section.brackets.end.textproto
+      set: after-field-name
+    - match: '(?=[{<>}:])'
+      pop: 1
+    - match: '({{ident}})\s*(\.)'
+      captures:
+        1: entity.name.namespace.textproto
+        2: punctuation.accessor.dot.textproto
+    - match: '{{ident}}'
+      scope: support.type.any.textproto
+    - match: '\S'
+      scope: invalid.illegal.any-type-url.textproto
+
+  extension-field-name:
+    - meta_scope: meta.mapping.key.extension.textproto
+    - match: '\]'
+      scope: punctuation.section.brackets.end.textproto
+      set: after-field-name
+    - match: '(?=[{<>}:])'
+      pop: 1
+    - match: '/'
+      scope: punctuation.separator.path.textproto
+      set: any-type-name
+    - match: '({{ident}})\s*(\.)'
+      captures:
+        1: entity.name.namespace.textproto
+        2: punctuation.accessor.dot.textproto
+    - match: '{{ident}}'
+      scope: entity.name.tag.extension.textproto
+    - match: '\S'
+      scope: invalid.illegal.extension-name.textproto
+
+  after-field-name:
+    - match: ':'
+      scope: punctuation.separator.key-value.textproto
+      set: expect-field-value
+    - match: '\{'
+      scope: punctuation.section.mapping.begin.textproto
+      set: [after-field-value, field-value-scope, message-braces-body]
+    - match: '<'
+      scope: punctuation.section.mapping.begin.textproto
+      set: [after-field-value, field-value-scope, message-angles-body]
+    - match: '\['
+      scope: punctuation.section.sequence.begin.textproto
+      set: [after-field-value, field-value-scope, list-body]
+    - match: '(?=\S)'
+      pop: 1
+
+  expect-field-value:
+    - match: '[,;]'
+      scope: invalid.illegal.expected-mapping-value.textproto
+      pop: 1
+    - match: '(?=[}>])'
+      pop: 1
+    - match: '(?=\S)'
+      set: [after-field-value, field-value-scope, single-value]
+
+  field-value-scope:
+    - meta_scope: meta.mapping.value.textproto
+    - match: ''
+      pop: 1
+
+  after-field-value:
+    - match: '[,;]'
+      scope: punctuation.separator.field.textproto
+      pop: 1
+    - match: '(?=\S)'
+      pop: 1
+
+###[ MESSAGES & LISTS ]########################################################
+
+  message-braces-body:
+    - meta_scope: meta.mapping.braces.textproto
+    - match: '\}'
+      scope: punctuation.section.mapping.end.textproto
+      pop: 1
+    - match: '>'
+      scope: invalid.illegal.stray-angle-bracket.textproto
+    - include: message-fields
+
+  message-angles-body:
+    - meta_scope: meta.mapping.angle-brackets.textproto
+    - match: '>'
+      scope: punctuation.section.mapping.end.textproto
+      pop: 1
+    - match: '\}'
+      scope: invalid.illegal.stray-brace.textproto
+    - include: message-fields
+
+  list-body:
+    - meta_scope: meta.sequence.textproto
+    - match: '\]'
+      scope: punctuation.section.sequence.end.textproto
+      pop: 1
+    - match: ','
+      scope: invalid.illegal.expected-sequence-value.textproto
+    - match: '(?=\S)'
+      set: [list-after-value, single-list-value]
+
+  list-expect-value:
+    - meta_scope: meta.sequence.textproto
+    - match: '\]'
+      scope: punctuation.section.sequence.end.textproto
+      pop: 1
+    - match: ','
+      scope: invalid.illegal.expected-sequence-value.textproto
+    - match: '(?=\S)'
+      set: [list-after-value, single-list-value]
+
+  list-after-value:
+    - meta_scope: meta.sequence.textproto
+    - match: '\]'
+      scope: punctuation.section.sequence.end.textproto
+      pop: 1
+    - match: ',(?=\s*\])'
+      scope: invalid.illegal.trailing-comma.textproto
+    - match: ','
+      scope: punctuation.separator.sequence.textproto
+      set: list-expect-value
+    - match: '\S'
+      scope: invalid.illegal.expected-sequence-separator.textproto
+
+###[ VALUES ]##################################################################
+
+  single-value:
+    - match: '\{'
+      scope: punctuation.section.mapping.begin.textproto
+      set: message-braces-body
+    - match: '<'
+      scope: punctuation.section.mapping.begin.textproto
+      set: message-angles-body
+    - match: '\['
+      scope: punctuation.section.sequence.begin.textproto
+      set: list-body
+    - include: single-scalar-value
+    - match: '(?=[}>,;])'
+      pop: 1
+    - match: '\S'
+      scope: invalid.illegal.expected-mapping-value.textproto
+      pop: 1
+
+  single-list-value:
+    - match: '\{'
+      scope: punctuation.section.mapping.begin.textproto
+      set: message-braces-body
+    - match: '<'
+      scope: punctuation.section.mapping.begin.textproto
+      set: message-angles-body
+    - match: '\['
+      scope: invalid.illegal.nested-sequence.textproto
+      pop: 1
+    - include: single-scalar-value
+    - match: '(?=[\],])'
+      pop: 1
+    - match: '\S'
+      scope: invalid.illegal.expected-sequence-value.textproto
+      pop: 1
+
+  single-scalar-value:
+    - match: '"'
+      scope: punctuation.definition.string.begin.textproto
+      set: [string-continuation, double-quoted-string-body]
+    - match: "'"
+      scope: punctuation.definition.string.begin.textproto
+      set: [string-continuation, single-quoted-string-body]
+    - include: numbers
+    - match: '-(?=\s|#)'
+      scope: keyword.operator.arithmetic.textproto
+      set: signed-scalar-value
+    - match: '\b(?:true|True)\b'
+      scope: constant.language.boolean.true.textproto
+      pop: 1
+    - match: '\b(?:false|False)\b'
+      scope: constant.language.boolean.false.textproto
+      pop: 1
+    - match: '\b{{ident}}\b'
+      scope: constant.other.enum.textproto
+      pop: 1
+
+  signed-scalar-value:
+    - include: numbers
+    - match: '(?=[}\]>#,;])'
+      pop: 1
+    - match: '\S+'
+      scope: invalid.illegal.expected-numeric-value.textproto
+      pop: 1
+
+###[ NUMBERS ]#################################################################
+
+  numbers:
+    - match: '(-)?(0[xX])([0-9a-fA-F]+){{num_boundary}}'
+      scope: meta.number.integer.hexadecimal.textproto
+      captures:
+        1: keyword.operator.arithmetic.textproto
+        2: constant.numeric.base.textproto
+        3: constant.numeric.value.textproto
+      pop: 1
+    - match: '(-)?0[xX][A-Za-z0-9_.]*'
+      scope: invalid.illegal.numeric.hexadecimal.textproto
+      pop: 1
+    - match: '(-)?([0-9]+(\.)[0-9]*(?:[eE][+-]?[0-9]+)?)([fF])?{{num_boundary}}'
+      scope: meta.number.float.decimal.textproto
+      captures:
+        1: keyword.operator.arithmetic.textproto
+        2: constant.numeric.value.textproto
+        3: punctuation.separator.decimal.textproto
+        4: storage.type.numeric.textproto
+      pop: 1
+    - match: '(-)?((\.)[0-9]+(?:[eE][+-]?[0-9]+)?)([fF])?{{num_boundary}}'
+      scope: meta.number.float.decimal.textproto
+      captures:
+        1: keyword.operator.arithmetic.textproto
+        2: constant.numeric.value.textproto
+        3: punctuation.separator.decimal.textproto
+        4: storage.type.numeric.textproto
+      pop: 1
+    - match: '(-)?([0-9]+[eE][+-]?[0-9]+)([fF])?{{num_boundary}}'
+      scope: meta.number.float.decimal.textproto
+      captures:
+        1: keyword.operator.arithmetic.textproto
+        2: constant.numeric.value.textproto
+        3: storage.type.numeric.textproto
+      pop: 1
+    - match: '(-)?([0-9]+)([fF]){{num_boundary}}'
+      scope: meta.number.float.decimal.textproto
+      captures:
+        1: keyword.operator.arithmetic.textproto
+        2: constant.numeric.value.textproto
+        3: storage.type.numeric.textproto
+      pop: 1
+    - match: '(-)?(0)([0-7]+){{num_boundary}}'
+      scope: meta.number.integer.octal.textproto
+      captures:
+        1: keyword.operator.arithmetic.textproto
+        2: constant.numeric.base.textproto
+        3: constant.numeric.value.textproto
+      pop: 1
+    - match: '(-)?0[0-9]+{{num_boundary}}'
+      scope: invalid.illegal.numeric.octal.textproto
+      pop: 1
+    - match: '(-)?(0|[1-9][0-9]*){{num_boundary}}'
+      scope: meta.number.integer.decimal.textproto
+      captures:
+        1: keyword.operator.arithmetic.textproto
+        2: constant.numeric.value.textproto
+      pop: 1
+    - match: '(-)?(?:[0-9]+|\.[0-9]+)(?:[eE][+-]?[A-Za-z0-9_.]*|[A-Za-z0-9_.]*)'
+      scope: invalid.illegal.numeric.textproto
+      pop: 1
+    - match: '(?i)(-)?(inf(?:inity)?|nan)\b'
+      scope: meta.number.float.special.textproto
+      captures:
+        1: keyword.operator.arithmetic.textproto
+        2: constant.language.float.textproto
+      pop: 1
+
+###[ STRINGS ]#################################################################
+
+  string-continuation:
+    - match: '"'
+      scope: punctuation.definition.string.begin.textproto
+      push: double-quoted-string-body
+    - match: "'"
+      scope: punctuation.definition.string.begin.textproto
+      push: single-quoted-string-body
+    - match: '(?=\S)'
+      pop: 1
+
+  double-quoted-string-body:
+    - meta_include_prototype: false
+    - meta_scope: meta.string.textproto string.quoted.double.textproto
+    - match: '"'
+      scope: punctuation.definition.string.end.textproto
+      pop: 1
+    - match: '\n'
+      scope: invalid.illegal.unclosed-string.textproto
+      pop: 2
+    - include: string-escapes
+
+  single-quoted-string-body:
+    - meta_include_prototype: false
+    - meta_scope: meta.string.textproto string.quoted.single.textproto
+    - match: "'"
+      scope: punctuation.definition.string.end.textproto
+      pop: 1
+    - match: '\n'
+      scope: invalid.illegal.unclosed-string.textproto
+      pop: 2
+    - include: string-escapes
+
+  string-escapes:
+    - match: '\\(?:[abfnrtv?\\''"]|[0-7]{1,3}|[xX][0-9a-fA-F]{1,2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})'
+      scope: constant.character.escape.textproto
+    - match: '\\.'
+      scope: invalid.illegal.unrecognized-string-escape.textproto

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+	<key>scope</key>
+	<string>source.textproto</string>
+	<key>settings</key>
+	<dict>
+		<key>decreaseIndentPattern</key>
+		<string>(?x)
+			# Closing a message block with } or &gt; when not opened on the same line
+			(
+				^
+				(
+					"(?:[^"\\]|\\.)*"
+					|
+					'(?:[^'\\]|\\.)*'
+					|
+					[^"'#{&lt;\n]
+				)*
+				[}&gt;].*$
+			)
+			|
+			# Closing a list on its own line
+			(
+				^\s*\].*$
+			)
+		</string>
+		<key>increaseIndentPattern</key>
+		<string>(?x)
+			# Opening a message block with { when not closed on the same line
+			(
+				^.*\{
+				(
+					"(?:[^"\\]|\\.)*"
+					|
+					'(?:[^'\\]|\\.)*'
+					|
+					[^"'#}]
+				)*
+				($|\#)
+			)
+			|
+			# Opening a message block with &lt; when not closed on the same line
+			(
+				^.*&lt;
+				(
+					"(?:[^"\\]|\\.)*"
+					|
+					'(?:[^'\\]|\\.)*'
+					|
+					[^"'#&gt;]
+				)*
+				($|\#)
+			)
+			|
+			# Opening a list with [ when not closed on the same line
+			(
+				^.*\[
+				(
+					"(?:[^"\\]|\\.)*"
+					|
+					'(?:[^'\\]|\\.)*'
+					|
+					[^"'#\]]
+				)*
+				($|\#)
+			)
+		</string>
+		<key>indentSquareBrackets</key>
+		<true/>
+	</dict>
+</dict>
+</plist>

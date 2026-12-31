@@ -1,0 +1,59 @@
+{
+	"scope": "source.textproto",
+	"completions": [
+		{
+			"trigger": "proto-file",
+			"contents": "# proto-file: ${1:path/to/file.proto}",
+			"annotation": "directive",
+			"kind": "keyword"
+		},
+		{
+			"trigger": "proto-message",
+			"contents": "# proto-message: ${1:package.MessageName}",
+			"annotation": "directive",
+			"kind": "keyword"
+		},
+		{
+			"trigger": "proto-import",
+			"contents": "# proto-import: ${1:path/to/import.proto}",
+			"annotation": "directive",
+			"kind": "keyword"
+		},
+		{
+			"trigger": "true",
+			"contents": "true",
+			"annotation": "boolean",
+			"kind": "variable"
+		},
+		{
+			"trigger": "false",
+			"contents": "false",
+			"annotation": "boolean",
+			"kind": "variable"
+		},
+		{
+			"trigger": "inf",
+			"contents": "inf",
+			"annotation": "float",
+			"kind": "variable"
+		},
+		{
+			"trigger": "-inf",
+			"contents": "-inf",
+			"annotation": "float",
+			"kind": "variable"
+		},
+		{
+			"trigger": "nan",
+			"contents": "nan",
+			"annotation": "float",
+			"kind": "variable"
+		},
+		{
+			"trigger": "type.googleapis.com/",
+			"contents": "[type.googleapis.com/${1:package.MessageName}] {\n\t$0\n}",
+			"annotation": "Any field",
+			"kind": "snippet"
+		}
+	]
+}
